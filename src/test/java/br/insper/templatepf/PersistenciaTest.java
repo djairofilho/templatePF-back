@@ -21,12 +21,12 @@ class PersistenciaTest {
         };
 
         try (var app = new SpringApplicationBuilder(TemplatePfApplication.class).run(args)) {
-            app.getBean(AvaliacaoRepository.class).save(
-                    new Avaliacao("admin@empresa.com", new NovaAvaliacao("pessoa@empresa.com", "Persistência", 10)));
+            app.getBean(AvaliacaoService.class).cadastrar(
+                    new NovaAvaliacao("pessoa@empresa.com", "Persistência", 10), "admin@empresa.com");
         }
 
         try (var app = new SpringApplicationBuilder(TemplatePfApplication.class).run(args)) {
-            var avaliacoes = app.getBean(AvaliacaoRepository.class).findAll();
+            var avaliacoes = app.getBean(AvaliacaoService.class).listar();
             assertThat(avaliacoes).hasSize(1);
             assertThat(avaliacoes.getFirst().getComentarios()).isEqualTo("Persistência");
             assertThat(avaliacoes.getFirst().getNota()).isEqualTo(10);
