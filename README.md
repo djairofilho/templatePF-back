@@ -1,7 +1,9 @@
 # templatePF-back
 
 API de avaliações com Java 25, Spring Boot, H2 e Auth0.
-O controller acessa o repository diretamente para manter o exercício simples.
+Fluxo: `AvaliacaoController → AvaliacaoService → AvaliacaoRepository → H2`.
+O controller recebe as requisições e extrai o e-mail do token. O service verifica
+o e-mail do avaliador, ordena a listagem e salva as novas avaliações.
 
 ## Executar localmente
 
