@@ -1,0 +1,23 @@
+[Unit]
+Description=TemplatePF API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=templatepf
+Group=templatepf
+StateDirectory=templatepf
+StateDirectoryMode=0750
+WorkingDirectory=/var/lib/templatepf
+EnvironmentFile=/etc/templatepf-back.env
+Environment=SERVER_ADDRESS=127.0.0.1
+ExecStart=/usr/bin/java -Xms64m -Xmx320m -jar /opt/templatepf/app.jar
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
