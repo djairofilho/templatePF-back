@@ -103,8 +103,8 @@ class AvaliacaoControllerTest {
 
     @Test
     void listaMaisRecentesPrimeiro() throws Exception {
-        repository.saveAndFlush(new Avaliacao("admin@empresa.com", new NovaAvaliacao("a@empresa.com", "Primeira", 7)));
-        repository.saveAndFlush(new Avaliacao("admin@empresa.com", new NovaAvaliacao("b@empresa.com", "Segunda", 8)));
+        repository.saveAndFlush(new Avaliacao("admin@empresa.com", "a@empresa.com", "Primeira", 7));
+        repository.saveAndFlush(new Avaliacao("admin@empresa.com", "b@empresa.com", "Segunda", 8));
 
         mvc.perform(get("/avaliacoes").header("Authorization", token(claims("USER"))))
                 .andExpect(jsonPath("$[0].comentarios").value("Segunda"))
@@ -133,6 +133,29 @@ class AvaliacaoControllerTest {
                         .contentType(APPLICATION_JSON).content(json))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.emailAvaliador").value("admin@empresa.com"));
+    }
+
+    @Test
+    void ignoraCamposDoServidorSemSobrescreverAvaliacaoExistente() throws Exception {
+        var existente = repository.saveAndFlush(
+                new Avaliacao("original@empresa.com", "a@empresa.com", "Original", 7));
+        Instant antes = Instant.now();
+        String json = """
+                {"id":%d,"emailAvaliador":"outra@empresa.com","dataAvaliacao":"2000-01-01T00:00:00Z",
+                 "emailAvaliado":"pessoa@empresa.com","comentarios":"Nova avaliação","nota":8}
+                """.formatted(existente.getId());
+
+        mvc.perform(post("/avaliacoes").header("Authorization", token(claims("ADMIN")))
+                        .contentType(APPLICATION_JSON).content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.emailAvaliador").value("admin@empresa.com"));
+
+        assertThat(repository.count()).isEqualTo(2);
+        assertThat(repository.findById(existente.getId()).orElseThrow().getComentarios()).isEqualTo("Original");
+        var nova = repository.findAll().stream()
+                .filter(avaliacao -> !avaliacao.getId().equals(existente.getId()))
+                .findFirst().orElseThrow();
+        assertThat(nova.getDataAvaliacao()).isAfterOrEqualTo(antes);
     }
 
     @Test

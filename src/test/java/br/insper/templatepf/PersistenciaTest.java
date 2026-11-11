@@ -22,7 +22,7 @@ class PersistenciaTest {
 
         try (var app = new SpringApplicationBuilder(TemplatePfApplication.class).run(args)) {
             app.getBean(AvaliacaoService.class).cadastrar(
-                    new NovaAvaliacao("pessoa@empresa.com", "Persistência", 10), "admin@empresa.com");
+                    new Avaliacao("admin@empresa.com", "pessoa@empresa.com", "Persistência", 10), "admin@empresa.com");
         }
 
         try (var app = new SpringApplicationBuilder(TemplatePfApplication.class).run(args)) {

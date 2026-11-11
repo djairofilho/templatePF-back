@@ -28,7 +28,7 @@ public class AvaliacaoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Avaliacao cadastrar(@Valid @RequestBody NovaAvaliacao dados,
+    public Avaliacao cadastrar(@Valid @RequestBody Avaliacao dados,
                               @AuthenticationPrincipal Jwt jwt) {
         return service.cadastrar(dados, jwt.getClaimAsString("https://templatepf.local/email"));
     }

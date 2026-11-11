@@ -18,11 +18,12 @@ public class AvaliacaoService {
         return repository.findAll(Sort.by(Sort.Direction.DESC, "dataAvaliacao", "id"));
     }
 
-    public Avaliacao cadastrar(NovaAvaliacao dados, String emailAvaliador) {
+    public Avaliacao cadastrar(Avaliacao dados, String emailAvaliador) {
         if (emailAvaliador == null || emailAvaliador.isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "O token não contém o e-mail do avaliador. Confira a Action do Auth0.");
         }
-        return repository.save(new Avaliacao(emailAvaliador, dados));
+        return repository.save(new Avaliacao(emailAvaliador, dados.getEmailAvaliado(),
+                dados.getComentarios(), dados.getNota()));
     }
 }
