@@ -4,6 +4,8 @@ API de avaliações com Java 25, Spring Boot, H2 e Auth0.
 Fluxo: `AvaliacaoController → AvaliacaoService → AvaliacaoRepository → H2`.
 O controller recebe as requisições e extrai o e-mail do token. O service verifica
 o e-mail do avaliador, ordena a listagem e salva as novas avaliações.
+O POST recebe a própria entidade `Avaliacao`, com validações nos campos de
+entrada. `id`, `emailAvaliador` e `dataAvaliacao` são definidos pelo servidor.
 
 ## Executar localmente
 
