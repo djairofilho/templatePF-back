@@ -1,7 +1,7 @@
 # templatePF-back
 
-API de avaliações com Java 25, Spring Boot, H2 e Auth0.
-Fluxo: `AvaliacaoController → AvaliacaoService → AvaliacaoRepository → H2`.
+API de avaliações com Java 25, Spring Boot e Auth0. Usa H2 ou PostgreSQL.
+Fluxo: `AvaliacaoController → AvaliacaoService → AvaliacaoRepository → banco de dados`.
 O controller recebe as requisições e extrai o e-mail do token. O service verifica
 o e-mail do avaliador, ordena a listagem e salva as novas avaliações.
 O POST recebe a própria entidade `Avaliacao`, com validações nos campos de
@@ -9,7 +9,50 @@ entrada. `id`, `emailAvaliador` e `dataAvaliacao` são definidos pelo servidor.
 
 ## Executar localmente
 
+A API roda em `http://localhost:8080`. Por padrão, o H2 grava as avaliações
+em arquivo e mantém os dados entre reinícios.
+
+### Com Docker Compose
+
+Com o Docker Desktop aberto, execute na raiz do backend para subir a API
+com H2 em arquivo.
+
+```powershell
+docker compose up --build
+```
+
+Para usar PostgreSQL, prepare o `.env` na raiz do backend.
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    Copy-Item -LiteralPath .env.example -Destination .env
+}
+```
+
+Preencha `POSTGRES_PASSWORD` no `.env` e suba a API com o banco.
+
+```powershell
+docker compose -f compose.yaml -f compose.postgres.yaml up --build
+```
+
+O Compose sobe o PostgreSQL e espera o banco responder antes de iniciar a API.
+A conexão com o banco usa a rede interna do Docker. A API segue disponível
+em `http://localhost:8080`.
+
+Para parar o ambiente ou trocar de banco, execute na raiz do backend.
+
+```powershell
+docker compose down --remove-orphans
+```
+
+Depois, rode o comando do banco que quiser usar. Os volumes
+`templatepf-back-local-data` e `templatepf-postgres-data` guardam os dados
+de cada banco.
+
+### Com Maven
+
 Requisito: Java 25. O Maven Wrapper já está incluído.
+O H2 cria o arquivo `data/avaliacoes.mv.db` na raiz do repositório.
 
 Configure as variáveis no mesmo terminal em que iniciará o back:
 
@@ -23,10 +66,75 @@ No Linux/macOS, use `export NOME=valor` e `sh mvnw spring-boot:run`.
 O domínio deve ser o valor do painel Auth0, sem `https://` nem `/` no final.
 A audiência deve ser exatamente o Identifier da API criada no Auth0.
 
-A API roda em `http://localhost:8080`. O banco é criado automaticamente em
-`data/avaliacoes.mv.db` e mantém os dados entre reinícios. Não exige Docker.
 A aplicação inicia sem contactar o Auth0; autenticar exige a configuração real.
 O Spring lê variáveis de ambiente, não lê arquivos `.env` automaticamente.
+
+### Com Docker
+
+Com o Docker Desktop aberto, execute na raiz do repositório pelo PowerShell.
+
+```powershell
+docker build -t templatepf-back:local .
+
+docker run --rm --name templatepf-back-local `
+  -p 127.0.0.1:8080:8080 `
+  -e AUTH0_DOMAIN=dev-njq4mx4jrfzd2mcb.us.auth0.com `
+  -e AUTH0_AUDIENCE=https://templatepf-api `
+  --mount type=volume,source=templatepf-back-local-data,target=/var/lib/templatepf `
+  templatepf-back:local
+```
+
+Use `Ctrl+C` para parar o contêiner. O volume `templatepf-back-local-data`
+preserva o arquivo do H2 entre execuções.
+
+### PostgreSQL com Maven ou Docker CLI
+
+Ative o perfil `postgres` e configure o endereço JDBC e as credenciais de um
+banco já criado. As configurações do Auth0 são as mesmas do H2.
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = 'postgres'
+$env:POSTGRES_URL = 'jdbc:postgresql://localhost:5432/templatepf'
+$env:POSTGRES_USER = 'templatepf'
+$env:POSTGRES_PASSWORD = 'sua-senha-local'
+.\mvnw.cmd spring-boot:run
+```
+
+Se precisar iniciar um PostgreSQL local, use `POSTGRES_USER` e
+`POSTGRES_PASSWORD` do exemplo acima para criar o contêiner antes de iniciar a API.
+
+```powershell
+docker run --detach --name templatepf-postgres-local `
+  -p 127.0.0.1:5432:5432 `
+  -e POSTGRES_DB=templatepf -e POSTGRES_USER -e POSTGRES_PASSWORD `
+  --mount type=volume,source=templatepf-postgres-data,target=/var/lib/postgresql/data `
+  postgres:17
+```
+
+Para rodar a API em Docker, coloque a configuração no `.env` local e passe
+o arquivo com `--env-file .env`. O Docker Desktop usa `host.docker.internal`
+para acessar o PostgreSQL publicado na porta `5432` do computador.
+
+```dotenv
+AUTH0_DOMAIN=dev-njq4mx4jrfzd2mcb.us.auth0.com
+AUTH0_AUDIENCE=https://templatepf-api
+SPRING_PROFILES_ACTIVE=postgres
+POSTGRES_URL=jdbc:postgresql://host.docker.internal:5432/templatepf
+POSTGRES_USER=templatepf
+POSTGRES_PASSWORD=sua-senha-local
+```
+
+```powershell
+docker run --rm --name templatepf-back-local `
+  -p 127.0.0.1:8080:8080 --env-file .env templatepf-back:local
+```
+
+Para voltar ao H2, desative `SPRING_PROFILES_ACTIVE=postgres` e use o volume
+do H2 ao rodar em Docker. Cada banco guarda seu próprio conjunto de avaliações.
+
+Na VM, o contêiner lê `/etc/templatepf-back.env`. Para ativar o perfil no deploy,
+configure as mesmas variáveis nesse arquivo e use um endereço de PostgreSQL
+acessível pelo contêiner.
 
 ## Rotas
 
@@ -140,5 +248,5 @@ em arquivo temporário para verificar a persistência dos dados.
 Para conferir a persistência manualmente, cadastre pelo front, pare e reinicie
 o back e atualize a lista. Os dados devem permanecer.
 
-O CORS permite somente `http://localhost:5173`. Este projeto está preparado para
-uso local; deploy, PostgreSQL e GitHub Actions serão tratados depois.
+Por padrão, o CORS aceita `http://localhost:5173`. Para usar outra origem,
+configure `APP_CORS_ALLOWED_ORIGINS`.
