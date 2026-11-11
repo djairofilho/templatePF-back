@@ -1,0 +1,7 @@
+target/
+data/
+.env
+application-local.properties
+.idea/
+.vscode/
+*.iml
