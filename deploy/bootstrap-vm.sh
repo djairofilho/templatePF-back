@@ -16,7 +16,11 @@ dockerhub_username=$5
 cd -- "$(dirname -- "$0")"
 
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y caddy curl docker.io openssl
+packages=(caddy curl openssl)
+if ! command -v docker >/dev/null; then
+    packages+=(docker.io)
+fi
+DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
 systemctl enable --now docker
 bash provision-postgres.sh
 
