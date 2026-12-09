@@ -1,4 +1,4 @@
-name: Deploy API
+name: Deploy API to AWS EC2
 
 on:
   push:
@@ -43,26 +43,26 @@ jobs:
           platforms: linux/amd64
           push: ${{ github.ref == 'refs/heads/main' }}
           tags: ${{ vars.DOCKERHUB_USERNAME || 'local' }}/templatepf-back:${{ github.sha }}
-      - name: Deploy the image over SSH
-        if: github.ref == 'refs/heads/main' && vars.AWS_VM_HOST != ''
+      - name: Deploy the image to AWS EC2 over SSH
+        if: github.ref == 'refs/heads/main'
         env:
           IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
           DOCKERHUB_PULL_TOKEN: ${{ secrets.DOCKERHUB_PULL_TOKEN }}
-          VM_HOST: ${{ vars.AWS_VM_HOST }}
-          VM_SSH_KNOWN_HOSTS: ${{ vars.AWS_VM_SSH_KNOWN_HOSTS }}
-          VM_SSH_KEY: ${{ secrets.AWS_VM_SSH_KEY }}
+          AWS_VM_HOST: ${{ vars.AWS_VM_HOST }}
+          AWS_VM_SSH_KNOWN_HOSTS: ${{ vars.AWS_VM_SSH_KNOWN_HOSTS }}
+          AWS_VM_SSH_KEY: ${{ secrets.AWS_VM_SSH_KEY }}
         shell: bash
         run: |
-          : "${VM_HOST:?}" "${VM_SSH_KNOWN_HOSTS:?}" "${VM_SSH_KEY:?}"
+          : "${AWS_VM_HOST:?}" "${AWS_VM_SSH_KNOWN_HOSTS:?}" "${AWS_VM_SSH_KEY:?}"
           : "${IMAGE_DIGEST:?}" "${DOCKERHUB_PULL_TOKEN:?}"
 
           umask 077
           ssh_dir=$(mktemp -d)
           trap 'rm -rf -- "$ssh_dir"' EXIT
-          printf '%s\n' "$VM_SSH_KEY" | tr -d '\r' > "$ssh_dir/key"
-          printf '%s\n' "$VM_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          printf '%s\n' "$AWS_VM_SSH_KEY" | tr -d '\r' > "$ssh_dir/key"
+          printf '%s\n' "$AWS_VM_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
           printf '%s\n' "$IMAGE_DIGEST" "$DOCKERHUB_PULL_TOKEN" | \
             ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
               -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
               -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
-              "templatepf-deploy@$VM_HOST"
+              "templatepf-deploy@$AWS_VM_HOST"
