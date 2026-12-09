@@ -44,10 +44,10 @@ exports.onExecutePostLogin = async (event, api) => {
 
 O GitHub Actions testa a imagem, publica no Docker Hub e envia o digest à VM AWS nas versões da branch `main`. A etapa SSH usa as variáveis `AWS_VM_HOST` e `AWS_VM_SSH_KNOWN_HOSTS` e o secret `AWS_VM_SSH_KEY`. As credenciais do Docker Hub usam `DOCKERHUB_USERNAME`, `DOCKERHUB_PUSH_TOKEN` e `DOCKERHUB_PULL_TOKEN`.
 
-Em uma instância Ubuntu, `deploy/bootstrap-vm.sh` instala o Caddy e o Docker, provisiona o PostgreSQL com volume persistente e configura a chave pública de deploy. A máquina precisa receber tráfego HTTPS público e aceitar SSH a partir do runner de deploy.
+Em uma instância Ubuntu, `deploy/bootstrap-vm.sh` instala o Caddy e o Docker, provisiona o PostgreSQL com volume persistente e configura a chave pública de deploy. A máquina precisa receber tráfego na porta escolhida para a API e aceitar SSH a partir do runner de deploy.
 
 ```sh
 sudo bash deploy/bootstrap-vm.sh API_HOST FRONT_ORIGIN AUTH0_DOMAIN DEPLOY_PUBLIC_KEY_FILE DOCKERHUB_USERNAME
 ```
 
-O Caddy serve HTTPS na origem da API. A aplicação escuta na interface local e o banco é acessível pela rede Docker da aplicação.
+Em `API_HOST`, use `http://HOST` para servir HTTP na porta 80 ou um nome de domínio para o HTTPS automático do Caddy. A aplicação escuta na interface local e o banco é acessível pela rede Docker da aplicação.
