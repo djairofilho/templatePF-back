@@ -24,10 +24,18 @@ container=templatepf-back
 legacy_service=templatepf-back.service
 app_user="$(id -u templatepf):$(id -g templatepf)"
 state_dir=/var/lib/templatepf
+db_env=/etc/templatepf-postgres.env
+
+if [[ ! -s "$db_env" ]] ||
+    ! docker exec templatepf-postgres pg_isready -h 127.0.0.1 -U templatepf -d templatepf >/dev/null; then
+    echo "PostgreSQL is unavailable. Run deploy/provision-postgres.sh on the VM." >&2
+    exit 1
+fi
 
 start_image() {
     docker run --detach --name "$container" --restart unless-stopped --stop-timeout 30 \
-        --publish 127.0.0.1:8080:8080 --env-file /etc/templatepf-back.env \
+        --network templatepf-data --publish 127.0.0.1:8080:8080 \
+        --env-file /etc/templatepf-back.env --env-file "$db_env" \
         --user "$app_user" --cap-drop ALL --security-opt no-new-privileges=true \
         --read-only --tmpfs /tmp:rw,nosuid,nodev,mode=1777 \
         --mount "type=bind,source=$state_dir,target=$state_dir" \
@@ -37,7 +45,7 @@ start_image() {
 wait_for_api() {
     for ((attempt = 0; attempt < 45; attempt++)); do
         status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' \
-            http://127.0.0.1:8080/avaliacoes) || status=000
+            http://127.0.0.1:8080/tarefa) || status=000
         if [[ "$status" == 401 ]]; then
             return 0
         fi

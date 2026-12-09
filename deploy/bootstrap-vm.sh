@@ -16,8 +16,9 @@ dockerhub_username=$5
 cd -- "$(dirname -- "$0")"
 
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y caddy curl docker.io
+DEBIAN_FRONTEND=noninteractive apt-get install -y caddy curl docker.io openssl
 systemctl enable --now docker
+bash provision-postgres.sh
 
 id templatepf >/dev/null 2>&1 || useradd --system --user-group --no-create-home --shell /usr/sbin/nologin templatepf
 id templatepf-deploy >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /opt/templatepf --shell /bin/bash templatepf-deploy

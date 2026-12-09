@@ -6,9 +6,27 @@ services:
     environment:
       AUTH0_DOMAIN: ${AUTH0_DOMAIN:-dev-njq4mx4jrfzd2mcb.us.auth0.com}
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://templatepf-api}
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-templatepf}
+      POSTGRES_USER: ${POSTGRES_USER:-templatepf}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-templatepf}
+      POSTGRES_USER: ${POSTGRES_USER:-templatepf}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
     volumes:
-      - h2-data:/var/lib/templatepf
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 2s
+      timeout: 3s
+      retries: 15
 
 volumes:
-  h2-data:
-    name: templatepf-back-local-data
+  postgres-data:
+    name: templatepf-postgres-data

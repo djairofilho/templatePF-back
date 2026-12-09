@@ -15,21 +15,23 @@ class PersistenciaTest {
     void dadosContinuamAposReiniciarAplicacao() {
         String[] args = {
                 "--server.port=0",
-                "--spring.datasource.url=jdbc:h2:file:" + pasta.resolve("avaliacoes").toString().replace('\\', '/'),
+                "--spring.datasource.url=jdbc:h2:file:" + pasta.resolve("tarefas").toString().replace('\\', '/'),
+                "--spring.datasource.username=sa",
+                "--spring.datasource.password=",
                 "--logging.level.root=WARN",
                 "--debug=false"
         };
 
         try (var app = new SpringApplicationBuilder(TemplatePfApplication.class).run(args)) {
-            app.getBean(AvaliacaoService.class).cadastrar(
-                    new Avaliacao("admin@empresa.com", "pessoa@empresa.com", "Persistência", 10), "admin@empresa.com");
+            app.getBean(TarefaRepository.class).save(
+                    new Tarefa("Revisar entrega", "Conferir testes", Tarefa.Prioridade.MEDIA, "criador@exemplo.com"));
         }
 
         try (var app = new SpringApplicationBuilder(TemplatePfApplication.class).run(args)) {
-            var avaliacoes = app.getBean(AvaliacaoService.class).listar();
-            assertThat(avaliacoes).hasSize(1);
-            assertThat(avaliacoes.getFirst().getComentarios()).isEqualTo("Persistência");
-            assertThat(avaliacoes.getFirst().getNota()).isEqualTo(10);
+            var tarefas = app.getBean(TarefaRepository.class).findAll();
+            assertThat(tarefas).hasSize(1);
+            assertThat(tarefas.getFirst().getTitulo()).isEqualTo("Revisar entrega");
+            assertThat(tarefas.getFirst().getPrioridade()).isEqualTo(Tarefa.Prioridade.MEDIA);
         }
     }
 }
