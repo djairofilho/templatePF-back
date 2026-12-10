@@ -26,7 +26,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/tarefa").access((authentication, context) -> {
+                        .requestMatchers("/evento").access((authentication, context) -> {
                             if (authentication.get() instanceof JwtAuthenticationToken token
                                     && token.getToken().getClaims().get(CLAIM_EMAIL) instanceof String email) {
                                 return new AuthorizationDecision(!email.isBlank() && email.length() <= 254);

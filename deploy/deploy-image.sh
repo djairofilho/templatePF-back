@@ -45,7 +45,7 @@ start_image() {
 wait_for_api() {
     for ((attempt = 0; attempt < 45; attempt++)); do
         status=$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' \
-            http://127.0.0.1:8080/tarefa) || status=000
+            http://127.0.0.1:8080/evento) || status=000
         if [[ "$status" == 401 ]]; then
             return 0
         fi

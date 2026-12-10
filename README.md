@@ -1,4 +1,4 @@
-# API de tarefas do projeto
+# API de eventos
 
 API Spring Boot com PostgreSQL e autenticação Auth0. A lista é compartilhada entre os usuários do projeto.
 
@@ -14,19 +14,22 @@ A API escuta em `http://127.0.0.1:8080`. O volume `templatepf-postgres-data` gua
 
 | Método | Rota | Resultado |
 | --- | --- | --- |
-| GET | `/tarefa` | Lista as tarefas mais recentes primeiro |
-| POST | `/tarefa` | Cria uma tarefa e devolve `201` |
-| DELETE | `/tarefa?id=42` | Exclui a tarefa e devolve `204` ou `404` |
+| GET | `/evento` | Lista os eventos mais recentes primeiro |
+| POST | `/evento` | Cria um evento e devolve `201` |
+| DELETE | `/evento?id=42` | Exclui o evento e devolve `204` ou `404` |
 
 ```json
 {
-  "titulo": "Revisar a entrega",
-  "descricao": "Conferir os links e rodar os testes.",
-  "prioridade": "ALTA"
+  "titulo": "Apresentação do projeto",
+  "descricao": "Demonstração do sistema de eventos.",
+  "data": "2026-12-18",
+  "local": "Sala 101"
 }
 ```
 
-As prioridades aceitas são `BAIXA`, `MEDIA` e `ALTA`. A resposta inclui `id` e `emailCriador`. O back extrai o e-mail da claim `https://templatepf.local/email` do token. Todos os usuários autenticados com essa claim podem criar, listar e excluir tarefas.
+A data usa o formato `AAAA-MM-DD`. A resposta inclui `id` e `emailCriador`, o e-mail do organizador extraído da claim `https://templatepf.local/email` do token. Todos os usuários autenticados com essa claim podem criar, listar e excluir eventos.
+
+O Flyway atualiza o esquema do PostgreSQL na inicialização. Os registros da versão de tarefas são preservados e podem ter data e local ausentes.
 
 ## Auth0
 

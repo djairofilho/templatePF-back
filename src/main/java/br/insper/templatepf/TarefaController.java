@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -36,25 +37,23 @@ public class TarefaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Tarefa cadastrar(@Valid @RequestBody NovaTarefa dados, @AuthenticationPrincipal Jwt jwt) {
+    public Tarefa cadastrar(@Valid @RequestBody NovoEvento dados, @AuthenticationPrincipal Jwt jwt) {
         return repository.save(new Tarefa(dados.titulo().strip(), dados.descricao().strip(),
-                dados.data().strip(), dados.local().strip(), jwt.getClaimAsString(SecurityConfig.CLAIM_EMAIL)));
+                dados.data().toString(), dados.local().strip(), jwt.getClaimAsString(SecurityConfig.CLAIM_EMAIL)));
     }
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluir(@RequestParam("id") @Positive long id) {
         if (repository.remover(id) == 0) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarefa não encontrada.");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento não encontrado.");
         }
     }
 
-    public record NovaTarefa(
+    public record NovoEvento(
             @NotBlank @Size(max = 120) String titulo,
             @NotBlank @Size(max = 2000) String descricao,
-            @NotBlank @Size(max = 2000) String data,
-            @NotBlank @Size(max = 2000) String local
-            // @NotNull Tarefa.Prioridade prioridade
-            ) {
+            @NotNull LocalDate data,
+            @NotBlank @Size(max = 2000) String local) {
     }
 }
