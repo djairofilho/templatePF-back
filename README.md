@@ -51,3 +51,39 @@ sudo bash deploy/bootstrap-vm.sh API_HOST FRONT_ORIGIN AUTH0_DOMAIN DEPLOY_PUBLI
 ```
 
 Em `API_HOST`, use `http://HOST` para servir HTTP na porta 80 ou um nome de domínio para o HTTPS automático do Caddy. A aplicação escuta na interface local e o banco é acessível pela rede Docker da aplicação.
+
+## Prova
+
+Desenvolver um sistema de gerenciamento de eventos.
+
+
+
+Descrição: Um sistema onde os usuários podem criar e gerenciar tarefas de um projeto.
+Rotas:
+POST /evento: Cria um novo evento com os dados: título, descrição, data do evento, local do e e-mail do organizador do evento.
+DELETE /evento: Deleta um evento
+GET /evento: Lista todas os eventos.
+
+
+Todas as requisições nessa aplicação devem ser autenticadas usando o Auth0. 
+Usar um banco de dados Postgres.
+
+
+Além das rotas, desenvolver também um front com as funcionalidades de criar, deletar e listar os eventos. 
+
+
+
+Por último, fazer deploy da aplicação do Back-End na sua máquina da AWS e o front na Vercel com o proxy para a chamada do back. 
+
+
+
+Avaliação:
+
+Back-End (2 pontos)
+Front-End (2 pontos)
+Autenticação. (2 pontos)
+Deploy na AWS. (2 pontos)
+Deploy na Vercel. (2 pontos)
+
+
+Enviar os links para os repositórios dos projetos e o link para a aplicação no vercel.

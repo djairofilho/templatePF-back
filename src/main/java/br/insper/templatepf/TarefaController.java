@@ -52,6 +52,9 @@ public class TarefaController {
     public record NovaTarefa(
             @NotBlank @Size(max = 120) String titulo,
             @NotBlank @Size(max = 2000) String descricao,
-            @NotNull Tarefa.Prioridade prioridade) {
+            @NotBlank @Size(max = 2000) String data,
+            @NotBlank @Size(max = 2000) String local,
+            // @NotNull Tarefa.Prioridade prioridade
+            ) {
     }
 }
