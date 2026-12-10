@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/tarefa")
+@RequestMapping("/evento")
 public class TarefaController {
     private final TarefaRepository repository;
 
@@ -38,7 +38,7 @@ public class TarefaController {
     @ResponseStatus(HttpStatus.CREATED)
     public Tarefa cadastrar(@Valid @RequestBody NovaTarefa dados, @AuthenticationPrincipal Jwt jwt) {
         return repository.save(new Tarefa(dados.titulo().strip(), dados.descricao().strip(),
-                dados.prioridade(), jwt.getClaimAsString(SecurityConfig.CLAIM_EMAIL)));
+                dados.data().strip(), dados.local().strip(), jwt.getClaimAsString(SecurityConfig.CLAIM_EMAIL)));
     }
 
     @DeleteMapping
@@ -53,7 +53,7 @@ public class TarefaController {
             @NotBlank @Size(max = 120) String titulo,
             @NotBlank @Size(max = 2000) String descricao,
             @NotBlank @Size(max = 2000) String data,
-            @NotBlank @Size(max = 2000) String local,
+            @NotBlank @Size(max = 2000) String local
             // @NotNull Tarefa.Prioridade prioridade
             ) {
     }
