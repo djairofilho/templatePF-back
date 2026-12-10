@@ -50,7 +50,7 @@ public class TarefaController {
         }
     }
     
-    // Como foi simples, não criei um service
+    // Não criei um service para reduzir abstrações
     public record NovoEvento(
             @NotBlank @Size(max = 120) String titulo,
             @NotBlank @Size(max = 2000) String descricao,
