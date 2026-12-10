@@ -49,7 +49,8 @@ public class TarefaController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento não encontrado.");
         }
     }
-
+    
+    // Como foi simples, não criei um service
     public record NovoEvento(
             @NotBlank @Size(max = 120) String titulo,
             @NotBlank @Size(max = 2000) String descricao,
